@@ -6,13 +6,15 @@ Can a noisy detector read more information than the decrease in area of a light 
 
 For a fair bit read correctly **75% of the time**, the receiver gets $\log 2-h_2(1/4)\approx0.130812$ nats. We compute the area decrease in the same units, $\mathcal B=\Delta A/(4G\hbar)$.
 
-| Experiment | Infimum of $\mathcal B$ in nats |
+| Fields contributing to area loss | Infimum (nats) |
 | --- | ---: |
-| Only the signal gravitates. An external mode supplies a pure bit and the detector adds noise. | $0$ |
-| The signal, one auxiliary field and a pointer field gravitate. One swap supplies a noisy bit and the pointer reads it directly. | $(\log 3)/4 \approx 0.274653$ |
-| The signal, two alternating auxiliary fields and the pointer gravitate. A sequence of swaps supplies a noisy bit. | $\log 2-h_2(1/4) \approx 0.130812$ |
+| Signal alone | 0 |
+| Signal, pointer and one auxiliary field (one swap) | 0.274653 |
+| Signal, pointer and two alternating auxiliary fields (staged swaps) | 0.130812 |
 
-These are limits over the specified experiments. The last two rows give the same classical channel as the first. If we also keep the first detector's noise mechanism and require an almost pure signal, the best staged cost tends to $\log 2$ as the accuracy approaches 75%.
+All three experiments give the receiver the same noisy bit. In the first, an external source supplies a pure bit and the detector adds noise. In the other two, the supply introduces the noise and the pointer reads the signal directly.
+
+One swap costs at least $(\log 3)/4$ nats. With staged swaps, the cost can approach the information received, $\log 2-h_2(1/4)$ nats. If we keep the first detector's noise mechanism and require an almost pure signal, the best staged cost tends to $\log 2$ as the accuracy approaches 75%.
 
 ## What changes when the apparatus gravitates?
 
