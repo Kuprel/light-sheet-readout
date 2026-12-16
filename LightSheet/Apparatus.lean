@@ -109,7 +109,7 @@ theorem apparatus_bound (n : ℕ) (q : ℕ → ℝ) (μ : ℕ → Measure ℝ) (
   let cost := fun i => ∫ k, density (q i) (q (i+1)) (t k) ∂μ i
   have hs : ∀ i < n, stepCost (q i) (q (i+1)) ≤ cost i := by
     intro i h
-    letI := hp i h
+    let _ := hp i h
     exact packet_bound (hq i h.le) (hq (i+1) h) (ht i h) (hi i h) (hm i h) (hc i h)
   refine le_trans (staged_bound n q cost ((1-w)/2 + w*q n) hstart hq hs ?_ ?_) (le_add_of_nonneg_left hb)
   · have h := mul_nonneg (sub_nonneg.mpr hw.2) (sub_nonneg.mpr hn)
@@ -118,6 +118,31 @@ theorem apparatus_bound (n : ℕ) (q : ℕ → ℝ) (μ : ℕ → Measure ℝ) (
   · have h := mul_le_mul_of_nonneg_left hn hw.1
     rw [← one_div] at h ⊢
     linarith only [h]
+
+/-- For a uniform grid of occupations the excess over the entropy drop
+is at most one mesh width times the final log odds. -/
+theorem mesh_bound (n : ℕ) (q : ℕ → ℝ) (δ : ℝ)
+    (hstart : q 0 = 2⁻¹) (hq : ∀ i ≤ n, q i ∈ Ioo (0:ℝ) 1)
+    (hstep : ∀ i < n, q i - q (i+1) = δ) :
+    ∑ i ∈ Finset.range n, stepCost (q i) (q (i+1)) ≤
+      log 2 - binEntropy (q n) + δ * odds (q n) := by
+  let F (i : ℕ) := binEntropy (q i) - δ * odds (q i)
+  have hu : ∑ i ∈ Finset.range n, stepCost (q i) (q (i+1)) ≤
+      ∑ i ∈ Finset.range n, (F i - F (i+1)) := by
+    apply Finset.sum_le_sum
+    intro i hi
+    have h := Finset.mem_range.mp hi
+    have back := entropy_step (hq (i+1) h) (hq i h.le)
+    unfold stepCost at back
+    dsimp only [F, stepCost]
+    rw [← hstep i h]
+    linarith only [back]
+  rw [Finset.sum_range_sub' F] at hu
+  have hmid : odds (2⁻¹) = 0 := by
+    unfold odds
+    rw [show (1:ℝ) - 2⁻¹ = 2⁻¹ by norm_num, sub_self]
+  simp only [F, hstart, binEntropy_two_inv, hmid, mul_zero, sub_zero] at hu
+  linarith only [hu]
 
 /-- One swap at error 1/4 costs at least log(3)/4 nats. -/
 theorem quarter_cost : stepCost (1/2) (1/4) = log 3 / 4 := by

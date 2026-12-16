@@ -34,3 +34,4 @@ import LightSheet
 #print axioms LightSheet.Apparatus.staged_bound
 #print axioms LightSheet.Apparatus.quarter_cost
 #print axioms LightSheet.Apparatus.apparatus_bound
+#print axioms LightSheet.Apparatus.mesh_bound
