@@ -1,3 +1,4 @@
+import LightSheet.Apparatus
 import LightSheet.Experiment
 
 /-! # Does the area loss bound the information recovered by a noisy detector?

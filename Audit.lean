@@ -28,3 +28,8 @@ import LightSheet
 #print axioms LightSheet.bit_information
 #print axioms LightSheet.noisy_readout
 #print axioms LightSheet.no_constant_bound
+#print axioms LightSheet.Apparatus.entropy_step
+#print axioms LightSheet.Apparatus.support
+#print axioms LightSheet.Apparatus.packet_bound
+#print axioms LightSheet.Apparatus.staged_bound
+#print axioms LightSheet.Apparatus.quarter_cost
