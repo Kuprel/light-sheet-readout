@@ -97,28 +97,27 @@ theorem staged_bound (n : ℕ) (q cost : ℕ → ℝ) (e : ℝ)
 /-- Full lower bound from the packet laws, pointer transmissivity and
 nonnegative contribution of the real signal and pointer. -/
 theorem apparatus_bound (n : ℕ) (q : ℕ → ℝ) (μ : ℕ → Measure ℝ) (t : ℝ → ℝ)
-    (λ₀ B : ℝ) (hb : 0 ≤ B) (hλ : λ₀ ∈ Icc (0:ℝ) 1)
+    (w B : ℝ) (hb : 0 ≤ B) (hw : w ∈ Icc (0:ℝ) 1)
     (hstart : q 0 = 2⁻¹) (hq : ∀ i ≤ n, q i ∈ Ioo (0:ℝ) 1) (hn : q n ≤ 2⁻¹)
     (hp : ∀ i < n, IsProbabilityMeasure (μ i))
     (ht : ∀ i < n, ∀ᵐ k ∂μ i, t k ∈ Ioo (0:ℝ) 1)
     (hi : ∀ i < n, Integrable t (μ i))
     (hm : ∀ i < n, ∫ k, t k ∂μ i = q (i+1))
     (hc : ∀ i < n, Integrable (fun k => density (q i) (q (i+1)) (t k)) (μ i)) :
-    log 2 - binEntropy ((1-λ₀)/2 + λ₀*q n) ≤
+    log 2 - binEntropy ((1-w)/2 + w*q n) ≤
       B + ∑ i ∈ Finset.range n, ∫ k, density (q i) (q (i+1)) (t k) ∂μ i := by
   let cost := fun i => ∫ k, density (q i) (q (i+1)) (t k) ∂μ i
   have hs : ∀ i < n, stepCost (q i) (q (i+1)) ≤ cost i := by
     intro i h
     letI := hp i h
     exact packet_bound (hq i h.le) (hq (i+1) h) (ht i h) (hi i h) (hm i h) (hc i h)
-  refine le_trans (staged_bound n q cost _ hstart hq hs ?_ ?_) (le_add_of_nonneg_left hb)
-  · have h := mul_nonneg (sub_nonneg.mpr hλ.2) (sub_nonneg.mpr hn)
+  refine le_trans (staged_bound n q cost ((1-w)/2 + w*q n) hstart hq hs ?_ ?_) (le_add_of_nonneg_left hb)
+  · have h := mul_nonneg (sub_nonneg.mpr hw.2) (sub_nonneg.mpr hn)
     rw [← one_div] at h
     linarith only [h]
-  · have h := mul_le_mul_of_nonneg_left hn hλ.1
+  · have h := mul_le_mul_of_nonneg_left hn hw.1
     rw [← one_div] at h ⊢
     linarith only [h]
-
 
 /-- One swap at error 1/4 costs at least log(3)/4 nats. -/
 theorem quarter_cost : stepCost (1/2) (1/4) = log 3 / 4 := by
