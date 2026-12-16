@@ -1,0 +1,519 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[letterpaper,top=1.03in,bottom=1.05in,left=1.03in,right=1.03in,
+  headheight=23pt,headsep=18pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb,graphicx,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{162D3D}
+\definecolor{teal}{HTML}{006A65}
+\definecolor{slate}{HTML}{465E6B}
+\definecolor{rulegray}{HTML}{ABC2C3}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
+ pdftitle={The area cost of noisy readout on a light sheet},
+ pdfauthor={Brett Kuprel},pdfsubject={Information, a fermion reset and first-order gravitational focusing},
+ pdfkeywords={light sheet, chiral fermion, mutual information, entropy bound, Lean 4}}
+\pagestyle{fancy}
+\fancyhf{}
+\newcommand{\running}[1]{\fancyhead[R]{\sffamily\small\color{slate}#1}}
+\fancyhead[L]{\sffamily\small\bfseries\color{teal}Brett Kuprel}
+\fancyfoot[L]{\sffamily\small\color{slate}Noisy readout on a light sheet}
+\fancyfoot[R]{\sffamily\small\color{slate}\thepage}
+\renewcommand{\headrulewidth}{.55pt}
+\let\plainheadrule\headrule
+\renewcommand{\headrule}{{\color{rulegray}\plainheadrule}}
+\renewcommand{\footrulewidth}{.55pt}
+\let\plainfootrule\footrule
+\renewcommand{\footrule}{{\color{rulegray}\plainfootrule}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\linespread{1.045}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\newcommand{\head}[1]{\par\vspace{4pt}{\sffamily\Large\bfseries\color{teal}#1\par}\nobreak}
+\newcommand{\subhead}[1]{\par\vspace{3pt}{\sffamily\large\bfseries\color{teal}#1\par}\nobreak}
+\newcommand{\lead}[1]{{\sffamily\bfseries\color{teal}#1}}
+\newcommand{\partpage}[3]{\newpage\running{#2}\pdfbookmark[1]{#2}{part#1}\head{#1\quad #3}}
+\newcommand{\repo}{https://github.com/Kuprel/light-sheet-readout}
+\newcommand{\code}[2]{\href{\repo/blob/main/#1.lean}{\texttt{#2}}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\pv}{\operatorname{pv}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\id}{\mathbf 1}
+\newcommand{\B}{\mathcal B}
+\newcommand{\Hbin}{h_2}
+\newcommand{\Ibit}{I_*}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\inner}[2]{\langle #1,#2\rangle}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\refitem}[2]{\par\begingroup\hangindent=2em\hangafter=1\makebox[2em][l]{\textsf{[#1]}}#2\par\endgroup}
+
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{6pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\running{Research preprint}
+\fancyhead[L]{\sffamily\small\bfseries\color{teal}Quantum information and gravitation}
+\pdfbookmark[1]{The readout question}{start}
+{\sffamily\bfseries\fontsize{23}{27}\selectfont
+The area cost of noisy readout\\
+on a light sheet\par}
+\vspace{2pt}
+{\large\sffamily Brett Kuprel}\hfill{\sffamily\color{slate}16 December 2026}\par
+\vspace{3pt}
+\lead{Abstract.}
+How much area must a light sheet lose when a detector reads a noisy bit? In a free chiral fermion model the answer depends on which fields gravitate. Counting the signal alone, a local reset of one real mode gives 75\% accuracy at arbitrarily small area loss in entropy units. When the supply and detector pointer also gravitate, we derive a sharp cost for unitary mode swaps starting from the vacuum. With one swap the infimum at 75\% accuracy is $(\log 3)/4$ nats. Staged swaps approach the information received, $0.130812\ldots$ nats. Our compactly supported modes give nonnegative total null stress. We choose the coupling after the modes to keep first-order focusing weak. Lean~4 verifies the signal counterexample and the inequalities following from the apparatus spectrum.
+
+\head{1\quad The readout question}
+The quantum covariant entropy bound controls the change in von Neumann entropy relative to the vacuum on a light sheet [1,2]. A receiver observes a classical random variable $Y$ correlated with a message $X$. For a nonexpanding bundle of light rays, write $\Delta A$ for the decrease in area between its cuts. We ask whether
+\begin{equation}
+ I(X{:}Y)\ \leq\ \B,\qquad \B=\frac{\Delta A}{4G\hbar}
+ \label{eq:claim}
+\end{equation}
+holds for every deterministic local preparation and every local measurement. All logarithms are natural. The first experiment counts only the outgoing signal. Sections 8--12 add a supply and pointer whose fields also source the area loss.
+
+\lead{Theorem 1.} Fix $\hbar>0$. For every $\eta>0$ there are a mode on $[0,1]$ and a coupling $G>0$ such that the sheet has positive area, nonpositive expansion and
+\begin{equation}
+ \Pr(Y\ne X)=\tfrac14,\qquad
+ 0<\B<\min\{\eta,\Ibit\},\qquad
+ \Ibit=I(X{:}Y)=\log 2-\Hbin(1/4).
+ \label{eq:result}
+\end{equation}
+Here $\Hbin(p)=-p\log p-(1-p)\log(1-p)$. In the units of Section 4 the sum of the absolute perturbations in the focusing source, expansion and area is below $\eta$ everywhere on the sheet. Both messages use the same vacuum and detector.
+
+\lead{Relation to earlier work.} Bousso [3, Eq.~(19) and footnote 2] retained the entropy shift of each signal and noted that it can be negative. Hayden and Wang [4, Eqs.~(2.4)--(2.6)] explained when an accessible information bound can be simplified. A negative shift leaves room for a violation of \eqref{eq:claim}. Here the same states give the measured probabilities and the focusing. Their ratio $I(X{:}Y)/\B$ exceeds any prescribed factor at fixed error.
+
+Theorem 4 shows how the bound returns in a specified apparatus. We derive its cost directly from the stress of each mode. The controls selecting and timing the gates remain external.
+
+\partpage{2}{Preparation and measurement}{Encoding a bit in one mode}
+\fancyhead[L]{\sffamily\small\bfseries\color{teal}Brett Kuprel}
+Take the one-particle space $\mathcal H=L^2(\mathbb R,\mathbb C)$ with inner product linear in the second variable. We use $\widehat u(k)=\int e^{-2\pi ikx}u(x)\dd x$. The vacuum fills negative frequencies. Its two-point function and the canonical anticommutation relations are
+\begin{align}
+ P&=\mathcal F^{-1}\id_{k<0}\mathcal F,\qquad
+ \omega\big(a^\dagger(v)a(u)\big)=\inner{u}{Pv},\nonumber\\
+ \{a(u),a^\dagger(v)\}&=\inner{u}{v}\id,\qquad \{a(u),a(v)\}=0 .
+ \label{eq:vacuum}
+\end{align}
+This is one chirality of the free Dirac field [5, Sec.~2] with the vacuum kernel of [6, Eq.~(2.25)] in our Fourier convention. A single positive normalized vacuum functional suffices for every smearing used below. Section 15 describes its construction.
+
+\subhead{A deterministic preparation}
+Let $f$ be a normalized real smearing supported on the closed interval $[0,1]$. Put $a=a(f)$, $N=a^\dagger a$ and $p=\ket f\bra f$. For a message $b\in\{0,1\}$ prepare a second mode in occupation state $\ket b$. In the auxiliary basis, act with
+\begin{equation}
+ U=\begin{pmatrix}1-N&a^\dagger\\ a&-N\end{pmatrix},
+ \qquad \Phi_b^*(Z)=\sum_{i=0}^1 U_{ib}^{\dagger} Z U_{ib}.
+ \label{eq:swap}
+\end{equation}
+The relations $a^2=0$ and $aa^\dagger=1-N$ give $U^\dagger=U$ and $U^2=1$. Discarding the auxiliary output gives a trace-preserving preparation. Its adjoint fixes the identity and maps $N$ to $b\id$. The input message selects the initial auxiliary state. The off-diagonal blocks exchange one fermion with the auxiliary mode, preserving total parity.
+
+For modes orthogonal to $f$, both $a$ and $a^\dagger$ commute with even products of their fields. The channel therefore fixes these products. Its Kraus operators also give $\Phi_b^*(a^\dagger(v)a)=0$ for $v\perp f$, and likewise for the adjoint cross term. Decomposing each test into its component along $f$ and the orthogonal remainder gives the output covariance
+\begin{equation}
+ Q_b=(1-p)P(1-p)+bp,\qquad
+ \overline Q=\tfrac12(Q_0+Q_1).
+ \label{eq:covariance}
+\end{equation}
+In particular, an exterior pair of tests sees the vacuum two-point function. Locality here means that the channel acts on the algebra of the interval. It can address a mode extending over the entire interval.
+
+\subhead{The detector}
+Measure $N$ with probability $1/2$ and otherwise report an independent fair bit. The effect for reporting one is $E_1=\id/4+N/2$. Since $\inner{f}{Q_b f}=b$, the probabilities of reporting one are $1/4$ and $3/4$, respectively. A fair input gives a fair output. Each conditional output entropy is $\Hbin(1/4)$, so $\Ibit\simeq0.130812$ nats. Every run counts. Changing the shape of $f$ leaves this channel unchanged.
+
+\partpage{3}{Point splitting}{The stress of the two signals}
+For a covariance $Q$ the vacuum-subtracted stress in our affine coordinate is
+\begin{align}
+ D_Q(y,z)&=\lim_{\delta\downarrow0}\im\inner{g_{\delta,y}}{(Q-P)g_{\delta,z}},\nonumber\\
+ T_Q(x)&=\hbar\,\partial_t D_Q(x+t/2,x-t/2)\big|_{t=0},
+ \qquad \widehat g_{\delta,y}(k)=e^{-2\pi\delta|k|}e^{-2\pi iky}.
+ \label{eq:stress}
+\end{align}
+The definition uses the same Poisson smearing at both points. We take the limit at separated arguments before the derivative. The sign gives positive energy $2\pi\hbar k$ for a particle of positive frequency $k$.
+
+In $Q_b-P=-pP-Pp+pPp+bp$ the last two terms are real multiples of $p$. They give zero imaginary part, even with the regulator in place. Indeed, $g_{\delta,y}$ is real. Let $f_\delta(y)=\inner{g_{\delta,y}}{f}$ and $L_\delta(y)=\im\inner{g_{\delta,y}}{Pf}$. The two cross terms contribute $f_\delta(y)L_\delta(z)-L_\delta(y)f_\delta(z)$. The Poisson kernel is an approximate identity, so $f_\delta(y)\to f(y)$. Writing $L(y)=\im(Pf)(y)$ for the limit of $L_\delta(y)$, we get
+\begin{equation}
+ D_{Q_b}(y,z)=f(y)L(z)-L(y)f(z)=D_{\overline Q}(y,z).
+ \label{eq:odd}
+\end{equation}
+Thus the detector reads precisely the occupation that drops out of the stress. The correlations erased by the preparation still contribute.
+
+\subhead{A family of real smearings}
+For $R>0$ set $x(v)=(1-e^{-Rv})/(1-e^{-R})$ and $J(v)=x'(v)$. The substitution sends $[0,1]$ to itself. Define
+\begin{equation}
+ h(v)=v^2(1-v)^2,\qquad m=\int_0^1 h^2\dd v=\frac1{630},\qquad
+ f_R(x(v))=\frac{h(v)}{\sqrt{mJ(v)}} .
+ \label{eq:mode}
+\end{equation}
+Extend $h$ and $f_R$ by zero outside the interval. Their values and first derivatives vanish at the endpoints. The factor $J^{-1/2}$ makes $\int f_R^2\dd x=1$.
+
+Integrating the damped negative frequencies gives $1/[2\pi(\delta+i(y-z))]$. Its imaginary part tends to $-1/[2\pi(y-z)]$ in principal value. Define
+\begin{equation}
+ a_0(u)=\frac{u}{\sinh u},\; a_0(0)=1,\quad
+ K_R(t)=\frac{a_0(Rt/2)}{2\pi t},\quad H(v)=\pv\!\int_\mathbb R K_R(v-w)h(w)\dd w .
+ \label{eq:kernel}
+\end{equation}
+For $v\ne w$, direct subtraction gives
+$\sqrt{J(v)J(w)}/[2\pi(x(v)-x(w))]=K_R(v-w)$.
+Consequently $L(x(v))=-H(v)/\sqrt{mJ(v)}$. Substituting into \eqref{eq:odd} yields
+\begin{equation}
+ D_{Q_b}(x(v),x(w))=
+ \frac{H(v)h(w)-h(v)H(w)}{m\sqrt{J(v)J(w)}} .
+ \label{eq:pull}
+\end{equation}
+The denominator in \eqref{eq:pull} comes from the two half-density factors. Differentiation supplies one more inverse Jacobian.
+
+\partpage{4}{Focusing and area loss}{From the stress to the area loss}
+For $v$ in a neighborhood of $[0,1]$ one may write
+\[
+ H(v)=\int_{-2}^2 K_R(t)\,[h(v-t)-h(v)]\dd t .
+\]
+Oddness removes the subtracted constant. To justify the change of principal value from the affine coordinate, put $d(t)=x(v)-x(v-t)$. At finite $\delta$ the transformed kernel carries the factor $r_\delta(d)=d^2/(d^2+\delta^2)$. For $t>0$ we have $d(-t)=-e^{-Rt}d(t)$, so
+\[
+ 0\le r_\delta(d(t))-r_\delta(d(-t))\le 1-e^{-2Rt}\le 2Rt .
+\]
+After pairing the two signs of $t$, the constant term thus tends to zero by dominated convergence. Both $h$ and $h'$ are Lipschitz with their zero extensions. Since $|t K_R(t)|\le 1/(2\pi)$, differentiation of the centered integral is valid also at $v=0,1$.
+
+\subhead{A nonnegative source}
+The numerator of \eqref{eq:pull} vanishes on the diagonal. The derivative of the denominator therefore contributes zero there. The derivatives of $v(x\pm t/2)$ with respect to $t$ at zero are $\pm1/(2J(v))$, giving
+\begin{equation}
+ T(x(v))=\frac{\hbar F_R(v)}{J(v)^2},\qquad
+ F_R(v)=\frac{h(v)H'(v)-h'(v)H(v)}{m}.
+ \label{eq:T}
+\end{equation}
+The polynomial identity
+$h(v)h'(w)-h'(v)h(w)=(v-w)D(v,w)$
+cancels the pole in $K_R$. Thus
+\begin{align}
+ D(v,w)&=2v(1-v)w(1-w)\big[vw+(1-v)(1-w)\big],\nonumber\\
+ F_R(v)&=\frac1{2\pi m}\int_0^1 a_0\big(R(v-w)/2\big)\,D(v,w)\dd w .
+ \label{eq:flux}
+\end{align}
+On the unit square $0\le D\le 2$ and $0<a_0\le1$. Thus $F_R$ is continuous, positive in the interior and bounded above by $1/(\pi m)$.
+
+\subhead{Proof of Theorem 1}
+Use one ray of unit transverse weight, with unit initial area and unit affine interval. The first-order optical equations about a shear-free null plane [2] are
+\[
+ A'=\theta,\quad \theta'=-8\pi G T,\quad A(0)=1,\quad \theta(0)=0 .
+\]
+They give $\theta\le0$. Integrating twice, then using $(1-x(v))/J(v)=(1-e^{-R(1-v)})/R$, gives
+\begin{equation}
+ 0<\B_R=\frac{2\pi}{\hbar}\int_0^1(1-x)T(x)\dd x
+ =\frac{2\pi}{R}\int_0^1\big(1-e^{-R(1-v)}\big)F_R(v)\dd v
+ \le\frac{2}{Rm}.
+ \label{eq:B}
+\end{equation}
+First choose $R$ so the last bound is below $\min\{\eta,\Ibit\}$. At fixed $R$, $T$ is bounded. The quantity $|8\pi GT|+|\theta|+|1-A|$ scales linearly with $G$. Choosing $G>0$ small enough makes it uniformly less than $\min\{\eta,1\}$ and keeps $A>0$.\fin
+
+\partpage{5}{A quantitative estimate}{How fast the area loss falls}
+The elementary estimate in \eqref{eq:B} suffices for the counterexample. It discards the narrowing of the kernel in \eqref{eq:flux}. Keeping that dependence gives a sharper rate and a concrete example.
+
+\lead{Proposition 2.} For every $R>0$,
+\begin{equation}
+ \B_R\le\frac{24\pi^2}{R^2},
+ \qquad \lim_{R\to\infty}R^2\B_R=24\pi^2 .
+ \label{eq:rate}
+\end{equation}
+
+\lead{Proof.} On $[0,1]$ put $u_1(v)=v^2(1-v)$, $u_2(v)=v(1-v)^2$, and extend both by zero. Then $D(v,w)=2\sum_{j=1}^2u_j(v)u_j(w)$ on the square. For $k_R(t)=a_0(Rt/2)$,
+\[
+ \int_{\mathbb R} k_R(t)\dd t=\frac4R\int_0^\infty\frac{s}{\sinh s}\dd s
+ =\frac8R\sum_{n=0}^\infty\frac1{(2n+1)^2}=\frac{\pi^2}{R}.
+\]
+The series follows by expanding $1/\sinh s$ in exponentials. By \eqref{eq:flux} and \eqref{eq:B}, writing $w_R(v)=1-e^{-R(1-v)}$ on $[0,1]$,
+\[
+ R^2\B_R=\frac{2}{m}\sum_{j=1}^2
+ \int_0^1 w_R(v)u_j(v)\,\big[(Rk_R)*u_j\big](v)\dd v .
+\]
+Cauchy--Schwarz and the $L^1$-$L^2$ convolution inequality bound this by
+$2\pi^2\sum_j\|u_j\|_2^2/m=24\pi^2$, since each squared norm is $1/105$.
+The kernels $Rk_R/\pi^2$ form an approximate identity. Their convolutions with $u_j$ tend to $u_j$ in $L^2$, while $w_Ru_j\to u_j$ in $L^2$ by dominated convergence. This proves the limit.\fin
+
+In particular, $I(X{:}Y)/\B_R\sim \Ibit R^2/(24\pi^2)$. The optical weight in \eqref{eq:B} supplies one inverse power of $R$. The mass of $k_R$ supplies the other.
+
+\begin{center}
+\includegraphics[width=.978\linewidth]{readout.pdf}
+\end{center}
+\vspace{-7pt}
+{\small\lead{Figure 1.} The solid curve evaluates \eqref{eq:B} by quadrature. The dotted curve is the proven upper bound \eqref{eq:rate}. Both area curves use entropy units. At $R=50$ the analytic bound alone gives $\B_{50}<0.095$ nats, below the detector's $0.130812\ldots$ nats. The dot marks $\B_{50}\simeq0.09045$ from numerical integration. The proof uses only the analytic bound.\par}
+
+\partpage{6}{A bound with an entropy term}{When area does bound readout}
+Let $X$ be uniform on $W\ge2$ messages. At regulator $i$, let $\sigma_i$ be the vacuum state of the slab, $\rho_{i,x}$ its signal states and $\bar\rho_i$ their average. All are finite-dimensional density matrices, with $\operatorname{supp}\bar\rho_i\subseteq\operatorname{supp}\sigma_i$. Write $S(\rho)=-\tr(\rho\log\rho)$ and set
+\begin{align}
+ s_i&=\frac1W\sum_x\left[S(\rho_{i,x})-S(\sigma_i)\right],\nonumber\\
+ \Delta K_i&=-\tr\big[(\bar\rho_i-\sigma_i)\log\sigma_i\big].
+ \label{eq:shift}
+\end{align}
+The logarithm in the second line acts on the vacuum support. Take a measurement with a fixed finite output alphabet, allowing its effects to vary with $i$.
+
+\lead{Theorem 3.} Suppose the conditional probabilities converge entrywise to a channel $P(y|x)$, and eventually $s_i\ge d_i$ for numbers $d_i\to s$. Assume also that
+\begin{equation}
+ \Delta K_i\longrightarrow \Delta K
+ =\frac{2\pi}{\hbar}\int_0^1 x(1-x)\,T(x)\dd x
+ \label{eq:charge}
+\end{equation}
+for the mean stress on a nonexpanding sheet with the first-order equations of Section 4. The initial expansion may be negative. For any decoder with limiting error probability $\varepsilon$,
+\begin{equation}
+ \log W-\Hbin(\varepsilon)-\varepsilon\log(W-1)
+ \ \leq\ I(X{:}Y)\ \leq\ \frac{\Delta A}{4G\hbar}-s .
+ \label{eq:corrected}
+\end{equation}
+
+\lead{Proof.} For a fixed output, the decoder either succeeds or leaves at most $W-1$ wrong messages possible. Conditioning on the error flag gives Fano's lower bound. Write $I_i$ for the mutual information at cutoff $i$, $\chi_i$ for its ensemble's Holevo quantity and $D_{\rm rel}$ for quantum relative entropy. Holevo's inequality [7] and positivity of relative entropy [1] give the finite-regulator estimate of [3],
+\[
+ I_i+s_i\le \chi_i+s_i=S(\bar\rho_i)-S(\sigma_i)
+ =\Delta K_i-D_{\rm rel}(\bar\rho_i\Vert\sigma_i)\le\Delta K_i .
+\]
+Continuity of finite-alphabet entropy gives $I+s\le\Delta K$. With $w(x)=x(1-x)$, integration by parts and $\theta\le0$ imply
+\[
+ 4G\hbar\,\Delta K=\int_0^1(1-2x)\theta(x)\dd x
+ \le -\int_0^1\theta(x)\dd x=\Delta A .
+\]
+This comparison allows either sign of the stress. It also integrates over transverse rays when the charges and endpoint areas are integrable.\fin
+
+\lead{Unital encoders.} If each $\rho_{i,x}=\Phi_{i,x}(\sigma_i)$ for a trace-preserving completely positive map fixing the identity, data processing relative to the maximally mixed state gives $S(\rho_{i,x})\ge S(\sigma_i)$. We may take $d_i=s=0$. Under the same convergence hypotheses, \eqref{eq:claim} then holds. This includes unitary encodings. The condition is sufficient. Theorem 3 needs only a nonnegative limiting lower bound on the mean shift to reach the same conclusion.
+
+\partpage{7}{Interpretation and scope}{What the reset changes}
+\subhead{Entropy carried away by the auxiliary mode}
+A finite set of orthonormal slab modes containing $f_R$ makes the entropy accounting transparent. Order the occupation basis with that mode first and denote its two-dimensional factor by $F$ and the remaining factors by $L$. Let $\sigma_{FL}$ be the restricted vacuum. Reality of $f_R$ puts exactly half its Fourier weight at negative frequencies. Gauge invariance then gives $\sigma_F=\id/2$.
+
+Applying the two columns of \eqref{eq:swap} to the blocks of $\sigma_{FL}$ gives
+\[
+ \rho_b=\ket b\bra b\otimes\sigma_L,\qquad
+ \bar\rho=\tfrac12\id\otimes\sigma_L .
+\]
+Thus the mean signal entropy shift and the change in the entropy of the mixture are
+\begin{align}
+ \tfrac12\sum_b\big[S(\rho_b)-S(\sigma_{FL})\big]
+   &= I_\sigma(F{:}L)-\log 2,\nonumber\\
+ S(\bar\rho)-S(\sigma_{FL})&=I_\sigma(F{:}L),
+ \label{eq:account}
+\end{align}
+where $I_\sigma(F{:}L)=S(\sigma_F)+S(\sigma_L)-S(\sigma_{FL})$.
+The reset transfers the old occupation to the discarded auxiliary output. Its action on states is nonunital, even though its adjoint fixes the identity. The entropy difference between the two lines of \eqref{eq:account} is exactly $\log 2$. In particular, whenever these finite-mode restrictions obey \eqref{eq:charge}, positivity of relative entropy implies $\limsup_i s_i\le \B_R-\log 2$. In that case the individual entropy term must be negative for all sufficiently fine cutoffs once $\B_R<\log 2$.
+
+Equation \eqref{eq:account} is a finite-mode identity. Theorem 1 uses the directly computed stress and probabilities, so it requires no convergence of a regulated modular Hamiltonian. In Theorem 3, convergence in \eqref{eq:charge} remains an explicit hypothesis.
+
+\subhead{What changes with incoming packets}
+For comparison, one can hold $G$ fixed if only the detector must be local. Split a real smooth compactly supported function $g$ of nonzero integral into its positive- and negative-frequency parts $u$ and $v$. Their norms agree. The jump of $\widehat u$ at zero prevents $u$ from having compact support. On a closed interval away from the support of $g$ where $u$ is nonzero, $v=\overline u=-u$.
+
+Add a particle in $u/\|u\|$ or remove one from $v/\|v\|$. Both have finite excitation energy. Their changes to the two-point kernel are real on the interval, so each has zero subtracted stress there. A normalized detector mode $d$ supported inside with $\inner{d}{u}\ne0$ sees an occupation contrast $2|\inner{d}{u}|^2/\|u\|^2$. The noisy test retains positive information. An initial expansion $-\delta$ gives $A(x)=1-\delta x$ in unit affine coordinates. Taking $0<\delta<\min\{1,4G\hbar I(X{:}Y)\}$ violates \eqref{eq:claim}. This example uses incoming packets with tails. The local preparation in Theorem 1 removes that freedom.
+
+\partpage{8}{A gravitating apparatus}{Putting the supply and pointer on the sheet}
+We now replace the pure auxiliary state in \eqref{eq:swap} by modes of additional free fields. The sender selects a unitary by the input bit. Every field begins in its vacuum, and all their outgoing stresses enter the same focusing equation. Number-conserving rotations on a finite set of interval modes implement the device. The gates are specified on the interval algebra. The model assigns no separate stress to the external choice or timing of a gate.
+
+\subhead{The experiment}
+Choose a normalized real signal mode $f$ and an identical mode in an independent pointer field. Both have vacuum occupation $q_0=1/2$. Choose $N\ge1$ independent auxiliary fields, one mode $g_j$ in each, of vacuum occupation $q_j$ with
+\[
+ 1/2=q_0>q_1>\cdots>q_N=q>0.
+\]
+All modes have compact support in $[0,1)$, with Lipschitz first derivatives after extension by zero. For input zero use $g_j$. For input one use $\overline{g_j}$, whose occupation is $1-q_j$ by frequency reflection. In order, exchange the signal mode with each selected auxiliary mode. The generator $a^\dagger b-b^\dagger a$ rotates two modes through angle $\alpha$ upon exponentiation with coefficient $\alpha$. At $\pi/2$ it swaps them up to a sign. Each auxiliary output receives the preceding occupation.
+
+Finally rotate the signal into the pointer by $\alpha\in[0,\pi/2]$. Read the pointer occupation. Write $\lambda=\sin^2\alpha$. The error on either input and the information for a fair bit are
+\begin{equation}
+ e=(1-\lambda)/2+\lambda q,\qquad I_e=\log 2-\Hbin(e).
+ \label{eq:pointer}
+\end{equation}
+The original noisy detector has $\lambda=1/2$. A full transfer $\lambda=1$ gives error $q$ from the supply alone. These are different ways to obtain a noisy classical channel.
+
+\lead{Theorem 4 (apparatus cost).} With zero initial expansion and the first-order equations of Section 4, the infimum of the total area loss in entropy units at fixed occupations is
+\begin{equation}
+ \inf\B_{\rm tot}=\sum_{j=1}^N(q_{j-1}-q_j)\ell(q_j)
+ \ \ge\ \log 2-\Hbin(q)\ \ge\ I_e,\qquad
+ \ell(t)=\log\frac{1-t}{t}.
+ \label{eq:cost}
+\end{equation}
+The infimum can be approached with nonnegative total stress, positive area and arbitrarily weak backreaction. It is unchanged if two auxiliary fields alternate through the sequence using separated modes as in Section 12.
+
+For one swap with full transfer at $e=1/4$ the infimum is $(\log 3)/4$. Allowing any finite number of swaps gives infimum $\Ibit$. Keeping the original half-strength detector instead forces $q\downarrow0$ to approach that same error. The one-swap cost then diverges, while the infimum over staged devices tends to $\log 2$.
+
+\partpage{9}{The optical cost of a packet}{Reading the cost from the vacuum spectrum}
+Put $u=-\log(1-x)$ on the half-line $x<1$. Write $\psi(u)=e^{-u/2}g(1-e^{-u})$ for the unitary change of variables. In this section $k$ is angular frequency, with unitary Fourier transform $(2\pi)^{-1/2}\int e^{-iku}\psi(u)\dd u$. The compressed vacuum operator $C$ acts in these coordinates by
+\begin{equation}
+ C\psi=\tfrac12\psi-iK*\psi,\quad K(t)=\pv\frac{1}{4\pi\sinh(t/2)},\qquad
+ n(k)=\frac{1}{1+e^{2\pi k}} .
+ \label{eq:thermal}
+\end{equation}
+Indeed, the two Jacobian factors transform the Cauchy kernel as in Section 3. The principal value pairs the signs as in Section 4. Expanding the reciprocal hyperbolic sine in exponentials gives
+\[
+ \int_0^\infty\frac{\sin(kt)}{\sinh(t/2)}\dd t
+ =2\sum_{m\ge0}\frac{k}{(m+1/2)^2+k^2}=\pi\tanh(\pi k).
+\]
+The last equality follows by logarithmically differentiating the product for $\cosh(\pi k)$. This is the half-line version of the free fermion spectrum [8].
+
+\subhead{One auxiliary output}
+For input zero let $p=\ket\psi\bra\psi$, $\dd\mu(k)=|\widehat\psi(k)|^2\dd k$ and $t=n(k)$. The incoming mean of the selected mode is $q_j=\int t\dd\mu$. It receives $r=q_{j-1}$ from an independent field. Its field covariance changes by
+\[
+ D_j=-pC-Cp+(q_j+r)p.
+\]
+The optical weight $(1-x)$ cancels the Jacobian left by point splitting. In detail, put $\tau(u)=e^{-2u}T(1-e^{-u})/\hbar$. Then $\tau$ is the imaginary part of the split derivative in $u$ of the transformed covariance change. Each rank-one kernel $a(u)\overline{b(v)}$ contributes $\int k\,\widehat a(k)\overline{\widehat b(k)}\dd k$ in real part after integration by parts and Plancherel. Every term has a compactly supported factor, and $C$ preserves $H^1$. Thus
+\begin{equation}
+ \B_j=2\pi\int_{\mathbb R}\tau_j\dd u
+ =\int (r+q_j-2t)\ell(t)\dd\mu,\qquad \ell(n(k))=2\pi k.
+ \label{eq:packet}
+\end{equation}
+For these modes $C\psi$ is continuously differentiable. Near the pole subtract $\psi(u)$ or $\psi'(u)$ in the odd kernel as in Section 4. Away from the pole the kernel decays exponentially. The same argument gives the common Poisson limit in \eqref{eq:stress}. The integrand in $u$ vanishes outside the mode support. Conjugating the input mode reflects $k$ and complements both occupations, leaving the cost invariant.
+
+\subhead{A lower bound with no entropy cutoff}
+For $a=r+q_j$ the function $(a-2t)\ell(t)$ equals
+\[
+ -a\log t-(2-a)\log(1-t)-2\Hbin(t).
+\]
+It is strictly convex on $(0,1)$. Jensen's inequality in \eqref{eq:packet} gives $\B_j\ge(r-q_j)\ell(q_j)$. Concavity of $\Hbin$ bounds the latter below by $\Hbin(r)-\Hbin(q_j)$. The sum telescopes. Since $q\le e\le1/2$, this proves the inequalities in \eqref{eq:cost} once we include the signal and pointer contributions.
+
+\partpage{10}{Approaching the lower bound}{Local modes approaching the target cost}
+For a real signal mode, write $\B_f$ for the cost of discarding its vacuum correlations as in \eqref{eq:covariance}. Its weighted stress is independent of the occupation inserted. Equation \eqref{eq:packet} with $q_j=1/2$ gives $\B_f\ge0$ for every admissible real $f$, since the mean angular frequency is zero and $(1-2t)\ell(t)\ge0$.
+
+After the first swap the signal has lost all correlations with its original orthogonal complement. At the end this is still true. The pointer retains a fraction $\cos\alpha$ of its original cross correlations. For example, with $p$ now its own real-mode projection and $d=1-\cos\alpha$, the pointer covariance change on input zero is
+\[
+ -d(pC+Cp)+(d^2/2+\lambda q)p .
+\]
+All terms proportional to a real rank-one kernel drop out of the stress. Hence
+\begin{equation}
+ \B_{\rm tot}=(2-\cos\alpha)\B_f+\sum_{j=1}^N\B_j .
+ \label{eq:total}
+\end{equation}
+This also holds pointwise for the stresses. It proves the full lower bound. In particular, \eqref{eq:cost} follows directly from the fields even when the individual regulated signal entropies are unknown. A negative initial expansion would only add a positive area cost.
+
+\subhead{Keeping every occupation exact}
+Fix the partition $q_0,\ldots,q_N$. Write $M=(N+2)L$ and $b(y)=h(y)/\sqrt m$, with the zero extension in \eqref{eq:mode}. Use the following normalized modes in the $u$ coordinate,
+\begin{equation}
+ \phi(u)=M^{-1/2}b(u/M),\qquad
+ \psi_j(u)=a_j(u)e^{is_j u},\quad a_j(u)=L^{-1/2}b((u-jL)/L).
+ \label{eq:localized}
+\end{equation}
+Use $\phi$ for signal and pointer. The auxiliary packet has frequency law $k=s_j+z/L$ with fixed probability measure $|\widehat b(z)|^2\dd z$. Thus $\int n(s_j+z/L)|\widehat b(z)|^2\dd z$ decreases continuously from one to zero as $s_j$ increases. It equals $1/2$ at zero. There is a unique $s_j=s_j(L)>0$ giving exactly $q_j$. By dominated convergence at any two frequencies bracketing the limiting root,
+\[
+ s_j(L)\ \longrightarrow\ \ell(q_j)/(2\pi).
+\]
+The measure in $z$ has finite first moment since $b\in H^1$. The integrand of \eqref{eq:packet} grows at most linearly in $k$. Dominated convergence gives $\B_j\to(q_{j-1}-q_j)\ell(q_j)$. The signal law $k=z/M$ likewise gives $\B_f\to0$.
+
+These packets realize the desired limiting integrated cost. The local sign of the stress still matters. A negative segment could force additional initial contraction. We next verify the sign of the total stress directly.
+
+\partpage{11}{Nonexpansion}{Keeping the entire sheet nonexpanding}
+Fix a packet in \eqref{eq:localized} and write $a=a_j$, $s=s_j(L)$, $r=q_{j-1}$, $p=q_j$. In this section $p$ is a number. Define
+\[
+ R_s=(K\sin(s\,\cdot))*a,\qquad H_s=(K\cos(s\,\cdot))*a .
+\]
+Equation \eqref{eq:thermal} gives $C\psi_j=e^{isu}(a/2-R_s-iH_s)$. Inserting this in $D_j$ and differentiating on the diagonal yields the pointwise stress
+\begin{equation}
+ \tau_j=s\big[(r+p-1)a^2+2aR_s\big]+aH_s'-a'H_s.
+ \label{eq:localstress}
+\end{equation}
+For the other bit, $s$ changes sign and both occupations are complemented. The stress is identical.
+
+\subhead{Bounding a possible negative contribution}
+Let $D$ be a Lipschitz constant for $a'$, of order $L^{-5/2}$. Taylor's formula and the finite absolute first and second moments of $K$ give, uniformly in $u$,
+\[
+ R_s=(1/2-n(s))a+O(D),\quad
+ H_s=O(|a'|+D),\quad H_s'=O(D).
+\]
+For the first estimate the odd linear term integrates to zero and $\int K(t)\sin(st)\dd t=1/2-n(s)$. For the last two subtract the constant inside the odd convolution and use the Lipschitz bound. The inequality $|a'|^2\le2Da$ follows by applying the quadratic Taylor upper bound at displacement $-a'/D$ and using $a\ge0$. Since $s(r+p-2n(s))\to \ell(p)(r-p)/(2\pi)>0$, \eqref{eq:localstress} implies for large $L$
+\[
+ \tau_j\ge c_j a^2-C_j(Da+D^2)\ge-C'_j L^{-5}
+\]
+with constants depending on the fixed partition. The packet contributes zero outside its support.
+
+\subhead{The signal supplies a positive margin}
+For the real mode $\phi$, the computation in \eqref{eq:flux} gives $\tau_f(u)=F_M(u/M)/M^2$ on $[0,M]$. Indeed $x=1-e^{-Mv}$ only omits the constant affine rescaling in \eqref{eq:mode}, which cancels in the transformed stress. On the packet supports, $v=u/M$ stays in $[1/(N+2),1-1/(N+2)]$. Restricting \eqref{eq:flux} to $|w-v|\le 1/M$ gives $F_M(v)\ge c_N/M$ there for large $M$. Both factors of the integrand have positive lower bounds on that strip. Thus $\tau_f\ge c_N/M^3$ dominates the possible $O_N(L^{-5})$ deficit. Elsewhere $\tau_f\ge0$.
+
+The total stress is therefore nonnegative. For each finite $L$ it is bounded in $x$, so Section 4 gives a positive area and uniformly weak backreaction for sufficiently small $G$. This choice leaves \eqref{eq:total} unchanged.
+
+\partpage{12}{Staged devices}{How the number of swaps changes the cost}
+\subhead{A fixed number of fields suffices}
+For $N\ge2$, put the odd packets in one auxiliary field and the even packets in a second. Keep one signal and one pointer field. Within each auxiliary field the supports in \eqref{eq:localized} are disjoint with a gap. Each incoming mode comes from a different species than the one it replaces. Thus it has zero covariance with the unselected complement of the receiving field in the original product vacuum.
+
+More explicitly, for one species let $P_*$ denote the sum of its selected one-mode projections. Its outgoing covariance is $(1-P_*)C(1-P_*)$ plus the covariance on the selected modes transferred from their predecessors. Terms between distinct selected modes need not vanish as operators. Their kernels vanish in a neighborhood of the diagonal because the supports are separated. All terms on the diagonal agree with the calculation for independent fields. The final signal and pointer still receive their inputs from independent species. Equations \eqref{eq:total} and \eqref{eq:localstress} therefore hold with four fields, uniformly in the number of swaps. The signal and pointer each require one field and a single swap needs only one auxiliary field.
+
+\subhead{The infimum over finite devices}
+Take equal steps of size $\delta=(1/2-q)/N$. The sum in \eqref{eq:cost} is the upper Riemann sum for $\int_q^{1/2}\ell(t)\dd t$. Subtracting the lower sum gives the useful estimate
+\begin{equation}
+ 0\le\sum_{j=1}^N\delta\,\ell(q_j)-\big[\log 2-\Hbin(q)\big]
+ \le\delta\,\ell(q).
+ \label{eq:mesh}
+\end{equation}
+For fixed $q$ choose $N$ first, then $L$ and finally $G$. This proves the asserted infimum. For a full transfer $q=e$. With $\lambda=1/2$, $e=1/4+q/2$ so the limit at $e\downarrow1/4$ follows by continuity. A single swap then costs at least $(1/2-q)\ell(q)\to\infty$. An exactly pure auxiliary mode is unavailable because $0<n(k)<1$ for every finite frequency.\fin
+
+\begin{center}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\hline
+Swaps $N$ & 1 & 2 & 4 & 16 & 64\\
+\hline
+Area infimum & 0.27465 & 0.20118 & 0.16558 & 0.13942 & 0.13296\\
+Excess over $\Ibit$ & 0.14384 & 0.07037 & 0.03476 & 0.00861 & 0.00215\\
+\hline
+\end{tabular*}
+\end{center}
+{\small\lead{Table 1.} Equal occupation steps ending at $q=1/4$ with full transfer. Entries in nats evaluate the sum in \eqref{eq:cost}. At every column the detector returns the right bit with probability $3/4$. These are limiting costs for the specified partitions, with all outgoing species counted. They need not be optimal among partitions with the same $N$.\par}
+
+At finite width, more swaps can cost more. For $L=16$ the \href{\repo/blob/main/paper/apparatus.py}{numerical check} gives $1.0972$ nats for one swap and $2.7374$ for four. It compares the integrated covariance derivative with the spectral cost on two grids. The proof uses no numerical inputs.
+
+\partpage{13}{Including other hardware}{When a complete device obeys the bound}
+A standard relative entropy argument explains why the lower bound on readout extends beyond swaps under additional assumptions. It specifies what would suffice to include a controller or a memory. It gives no estimate of how closely a given apparatus can approach the bound.
+
+\lead{Proposition 5 (closed unitary preparation).} Let $\mathcal M$ be the algebra for the half-line $x<1$ with cyclic separating vacuum vector $\Omega$ and modular operator $\Delta_\Omega$. A classical input $b$, of probability $p_b$, selects a unitary $U_b\in\mathcal M$ acting on the joint vacuum of all degrees of freedom counted. The readout is a fixed finite projective measurement in $\mathcal M$. Suppose the full vacuum modular generator has the following finite quadratic form on each output,
+\begin{equation}
+ \langle U_b\Omega,(-\log\Delta_\Omega)U_b\Omega\rangle
+ =\frac{2\pi}{\hbar}\int_{\mathbb R}(1-x)\,T_b^{\rm tot}(x)\dd x ,
+ \label{eq:boost}
+\end{equation}
+where $T_b^{\rm tot}$ is the total vacuum-subtracted stress and vanishes outside $[0,1]$. This is the null-plane boost formula with the cut at $1$ and the past half-line chosen [1,12]. Use $\sum_b p_b T_b^{\rm tot}$ for first-order focusing with nonpositive initial expansion. Then $I(X{:}Y)\le\B_{\rm tot}$.
+
+\subhead{Proof}
+Write $\omega_b$ and $\omega$ for the output and vacuum states. The relative Tomita operator acts on the common core $\mathcal M U_b\Omega=\mathcal M\Omega$ by
+\[
+ S_{\Omega,U_b\Omega} A U_b\Omega=A^\dagger\Omega
+ =U_b S_\Omega A U_b\Omega,\qquad A\in\mathcal M .
+\]
+Taking closures and squaring in the sense $S^\dagger S$ gives $\Delta_{\Omega,U_b\Omega}=\Delta_\Omega$. Araki's formula [11] therefore identifies the left side of \eqref{eq:boost} with $D_{\rm rel}(\omega_b\Vert\omega)$.
+
+Let $P_b$ and $Q$ be the readout distributions in these states and put $\bar P=\sum_b p_bP_b$. Restriction to the finite abelian algebra of the readout projections decreases relative entropy [11]. Expanding the classical logarithms gives
+\[
+ I(X{:}Y)+D_{\rm rel}(\bar P\Vert Q)
+ =\sum_b p_b D_{\rm rel}(P_b\Vert Q)
+ \le \sum_b p_b D_{\rm rel}(\omega_b\Vert\omega).
+\]
+By support and \eqref{eq:boost} the right side is the weighted integral in \eqref{eq:B} for the total source. Any initial contraction only increases the area loss. Dropping the nonnegative classical divergence proves the claim.\fin
+
+The starting state matters. A device supplied with an independent pure memory, or a source whose stress extends outside the sheet, requires a separate argument. Theorem 1 allows such an external supply. Theorem 4 computes the cost directly in the specified fields, without assuming \eqref{eq:boost}.
+
+
+\partpage{14}{Discussion}{What the two experiments establish}
+\subhead{Which stress crosses the sheet}
+Theorem 1 admits a supply of pure modes. Its area formula includes only the outgoing signal. A real mode carries a readable occupation that drops out of the stress, leaving a small cost for removing vacuum correlations. In Theorem 4 the supply itself consists of vacuum modes of additional fields on the same sheet. A vacancy bias then requires a complex mode with a bias in angular frequency. Refilling that mode moves energy into the other fields. The sum of those costs restores the information bound in this device.
+
+At 75\% accuracy the total cost also depends on where noise enters the experiment. With a full transfer the pointer receives a mixed signal and the infimum is $\Ibit$. If the signal is prepared nearly perfectly and the pointer discards half the contrast, the limiting infimum is $\log 2$. The two channels seen by the receiver can be arbitrarily close while the cost of preparing them differs by almost $\Hbin(1/4)$.
+
+\subhead{Relation to earlier work}
+Bousso [3] bounded communication with a correction for the individual signals. Hayden and Wang [4] discussed that correction, unassisted classical capacity, entanglement assistance and zero-bits in a Rindler channel. The observable here is ordinary single-use classical mutual information. It requires no Bell pair shared with the receiver. The omitted resource in Theorem 1 is a preparation supply.
+
+The sum in \eqref{eq:cost} has a thermodynamic precedent. Reeb and Wolf [9, Proposition 8] used successive swaps with thermal subsystems to approach the entropy cost of erasure. The dimensionless energy gap of a thermal two-level system at occupation $q$ is $\ell(q)$. Replacing its occupation by $r$ deposits heat $(r-q)\ell(q)$ in temperature units. Hackl and Jonsson [10] optimized the energy cost of extracting entanglement in quadratic systems. Here the cost is a weighted null stress. The extra steps are to derive \eqref{eq:packet} for a finite packet, fit packets with prescribed occupations into one interval, and control the sign of their total stress everywhere while approaching the infimum.
+
+\subhead{Limits of the model}
+The small quantity in Theorem 1 is a weighted integral. For $v\in[1/2,2/3]$ and large $R$, restricting \eqref{eq:flux} to $|w-v|<1/R$ gives $F_R(v)\ge c/R$ for some $c>0$. Thus $\int T\dd x=\hbar\int F_R/J\dd v$ grows at least as fast as a positive constant times $\hbar e^{R/2}/R^2$. Both constructions allow $G$ to shrink. They impose no small total energy budget.
+
+The pointer in Theorem 4 is a field record. The external controls, an observer reading that record and a spacetime mechanism for the mode rotations remain outside the calculation. We make no assertion about the optimum for arbitrary interacting hardware at fixed $G$. The quantum covariant entropy bound [2] remains intact.
+
+
+\partpage{15}{Verification and references}{What Lean verifies}
+The \href{\repo}{public source repository} contains the proof and a reproducible audit.
+For a finite family of tests, the construction in \code{LightSheet/Vacuum}{Vacuum.lean} uses orthonormal bases of the spans of their filled and empty components. Each basis vector supplies one fermionic factor. To combine these representations, identify operator families that agree on all sufficiently large finite sets, requiring eventual uniform bounds on operators and adjoints. A single ultrafilter containing every such tail gives a positive normalized functional. Each anticommutation relation and vacuum pairing already holds on a tail. This supplies one algebra and state for all detector and stress probes.
+
+Theorem 1 is \code{LightSheet}{LightSheet.noisy\_readout}. Its corollary \code{LightSheet}{no\_constant\_bound} excludes any fixed positive multiplier in \eqref{eq:claim}. The \href{\repo/blob/main/LightSheet/PointSplitting.lean}{point-splitting proof} obtains \eqref{eq:pull} from the projected probes. The \href{\repo/blob/main/LightSheet/Optics.lean}{optical estimate} uses \eqref{eq:B}. The \href{\repo/blob/main/LightSheet/NullSlab.lean}{null slab proofs} establish Theorem 3 and its unital case. The \href{\repo/blob/main/LightSheet/Packets.lean}{packet construction} covers the second example.
+
+For Theorem 4, \code{LightSheet/Apparatus}{Apparatus.lean} proves the supporting line, the bound on the integral in \eqref{eq:packet}, the combined pointer and swap bound, the one-step cost at $q=1/4$ and the mesh estimate \eqref{eq:mesh}. The derivation of the spectrum and the stress, the construction attaining the infimum in the limit and its nonexpansion proof are analytic arguments in Sections 8--12. Propositions 2 and 5, the quadrature, \eqref{eq:account} and the energy growth estimate are outside the formalization.
+
+{\small\color{slate}OpenAI Codex assisted with the derivation, Lean proofs and preparation of the manuscript.\par}
+\subhead{References}
+{\fontsize{10.0}{11.85}\selectfont\setlength{\parskip}{2.3pt}
+\refitem{1}{H. Casini. \href{https://arxiv.org/abs/0804.2182}{Relative entropy and the Bekenstein bound}. Class. Quantum Grav. \textbf{25}, 205021 (2008).}
+\refitem{2}{R. Bousso, H. Casini, Z. Fisher and J. Maldacena. \href{https://arxiv.org/abs/1404.5635}{Proof of a quantum Bousso bound}. Phys. Rev. D \textbf{90}, 044002 (2014). See Eqs.~(4.4), (4.9) and (4.11).}
+\refitem{3}{R. Bousso. \href{https://arxiv.org/abs/1611.05821}{Universal limit on communication}. Phys. Rev. Lett. \textbf{119}, 140501 (2017).}
+\refitem{4}{P. Hayden and J. Wang. \href{https://arxiv.org/abs/2309.07436}{What exactly does Bekenstein bound?} Quantum \textbf{9}, 1664 (2025).}
+\refitem{5}{F. Witteveen, V. Scholz, B. Swingle and M. Walter. \href{https://arxiv.org/abs/1905.08821}{Quantum circuit approximations and entanglement renormalization for the Dirac field in 1+1 dimensions}. Commun. Math. Phys. \textbf{389}, 75--120 (2022).}
+\refitem{6}{J. Erdmenger, P. Fries, I. A. Reyes and C. P. Simon. \href{https://arxiv.org/abs/2008.07532}{Resolving modular flow: a toolkit for free fermions}. JHEP \textbf{12}, 126 (2020).}
+\refitem{7}{A. S. Holevo. \href{https://www.mathnet.ru/eng/ppi903}{Bounds for the quantity of information transmitted by a quantum communication channel}. Probl. Inf. Transm. \textbf{9}, 177--183 (1973).}
+\refitem{8}{H. Casini and M. Huerta. \href{https://arxiv.org/abs/0903.5284}{Reduced density matrix and internal dynamics for multicomponent regions}. Class. Quantum Grav. \textbf{26}, 185005 (2009).}
+\refitem{9}{D. Reeb and M. M. Wolf. \href{https://arxiv.org/abs/1306.4352}{An improved Landauer principle with finite-size corrections}. New J. Phys. \textbf{16}, 103011 (2014).}
+\refitem{10}{L. Hackl and R. H. Jonsson. \href{https://arxiv.org/abs/1904.06246}{Minimal energy cost of entanglement extraction}. Quantum \textbf{3}, 165 (2019).}
+\refitem{11}{H. Araki. \href{https://doi.org/10.2977/prims/1195191148}{Relative entropy of states of von Neumann algebras}. Publ. Res. Inst. Math. Sci. \textbf{11}, 809--833 (1976).}
+\refitem{12}{H. Casini, E. Testé and G. Torroba. \href{https://arxiv.org/abs/1703.10656}{Modular Hamiltonians on the null plane and the Markov property of the vacuum state}. J. Phys. A \textbf{50}, 364001 (2017). See Eq.~(1.7).}
+}
+\end{document}
