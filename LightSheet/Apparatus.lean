@@ -66,7 +66,7 @@ theorem packet_bound {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     (hi : Integrable t μ) (hm : ∫ k, t k ∂μ = q)
     (hc : Integrable (fun k => density r q (t k)) μ) :
     stepCost r q ≤ ∫ k, density r q (t k) ∂μ := by
-  have hd := hi.sub (integrable_const q)
+  have hd : Integrable (fun k => t k - q) μ := hi.sub (integrable_const q)
   have hl : Integrable (fun k => stepCost r q + slope r q * (t k - q)) μ :=
     (integrable_const _).add (hd.const_mul _)
   have hle := integral_mono_ae hl hc (ht.mono fun _ h => support hr hq h)
@@ -94,11 +94,38 @@ theorem staged_bound (n : ℕ) (q cost : ℕ → ℝ) (e : ℝ)
   rw [Finset.sum_range_sub' (fun i => binEntropy (q i)), hstart, binEntropy_two_inv] at ha
   exact (sub_le_sub_left hm _).trans ha
 
+/-- Full lower bound from the packet laws, pointer transmissivity and
+nonnegative contribution of the real signal and pointer. -/
+theorem apparatus_bound (n : ℕ) (q : ℕ → ℝ) (μ : ℕ → Measure ℝ) (t : ℝ → ℝ)
+    (λ₀ B : ℝ) (hb : 0 ≤ B) (hλ : λ₀ ∈ Icc (0:ℝ) 1)
+    (hstart : q 0 = 2⁻¹) (hq : ∀ i ≤ n, q i ∈ Ioo (0:ℝ) 1) (hn : q n ≤ 2⁻¹)
+    (hp : ∀ i < n, IsProbabilityMeasure (μ i))
+    (ht : ∀ i < n, ∀ᵐ k ∂μ i, t k ∈ Ioo (0:ℝ) 1)
+    (hi : ∀ i < n, Integrable t (μ i))
+    (hm : ∀ i < n, ∫ k, t k ∂μ i = q (i+1))
+    (hc : ∀ i < n, Integrable (fun k => density (q i) (q (i+1)) (t k)) (μ i)) :
+    log 2 - binEntropy ((1-λ₀)/2 + λ₀*q n) ≤
+      B + ∑ i ∈ Finset.range n, ∫ k, density (q i) (q (i+1)) (t k) ∂μ i := by
+  let cost := fun i => ∫ k, density (q i) (q (i+1)) (t k) ∂μ i
+  have hs : ∀ i < n, stepCost (q i) (q (i+1)) ≤ cost i := by
+    intro i h
+    letI := hp i h
+    exact packet_bound (hq i h.le) (hq (i+1) h) (ht i h) (hi i h) (hm i h) (hc i h)
+  refine le_trans (staged_bound n q cost _ hstart hq hs ?_ ?_) (le_add_of_nonneg_left hb)
+  · have h := mul_nonneg (sub_nonneg.mpr hλ.2) (sub_nonneg.mpr hn)
+    rw [← one_div] at h
+    linarith only [h]
+  · have h := mul_le_mul_of_nonneg_left hn hλ.1
+    rw [← one_div] at h ⊢
+    linarith only [h]
+
+
 /-- One swap at error 1/4 costs at least log(3)/4 nats. -/
 theorem quarter_cost : stepCost (1/2) (1/4) = log 3 / 4 := by
   unfold stepCost odds
   rw [← log_div (by norm_num : (1:ℝ)-1/4 ≠ 0) (by norm_num : (1:ℝ)/4 ≠ 0)]
-  norm_num <;> ring
+  norm_num
+  ring
 
 end
 end LightSheet.Apparatus
