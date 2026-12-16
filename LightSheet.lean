@@ -12,7 +12,7 @@ open Real
 
 def imperfectDecoding (w : ℕ) (ε I ΔA G h : ℝ) : Prop :=
   let binary := -ε * Real.log ε - (1-ε) * Real.log (1-ε)
-  2 ≤ w → ε ∈ Icc (0 : ℝ) 1 → 0 < G → 0 < h →
+  2 ≤ w → ε ∈ Set.Icc (0 : ℝ) 1 → 0 < G → 0 < h →
     Real.log w - binary - ε * Real.log ((w : ℝ)-1) ≤ I ∧ I ≤ ΔA / (4 * G * h)
 
 end LightSheet
@@ -55,8 +55,9 @@ theorem bit_information {R : ℝ} (hr : 0 < R) :
     funext y
     cases y <;> norm_num [output, uniform, response, click, Fintype.sum_bool]
   have hc (b : Bool) : Shannon.shannon 1 (response b) = binEntropy (1/4) := by
+    rw [Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub]
     cases b <;> norm_num [Shannon.shannon, response, click, Fintype.sum_bool,
-      Real.binEntropy, Real.log_inv] <;> ring
+      Real.negMulLog] <;> ring
   unfold actualInfo
   rw [table_eq _ (orbital_unit hr), information, ho, uniform_value (by simp)]
   simp only [hc, ← Finset.sum_mul, uniform_sum (by simp : 0 < Fintype.card Bool), one_mul]
