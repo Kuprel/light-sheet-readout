@@ -57,7 +57,8 @@ theorem bit_information {R : ℝ} (hr : 0 < R) :
   have hc (b : Bool) : Shannon.shannon 1 (response b) = binEntropy (1/4) := by
     rw [Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub]
     cases b <;> norm_num [Shannon.shannon, response, click, Fintype.sum_bool,
-      Real.negMulLog] <;> ring
+      Real.negMulLog]
+    all_goals ring
   unfold actualInfo
   rw [table_eq _ (orbital_unit hr), information, ho, uniform_value (by simp)]
   simp only [hc, ← Finset.sum_mul, uniform_sum (by simp : 0 < Fintype.card Bool), one_mul]
@@ -78,6 +79,18 @@ theorem noisy_readout {ℏ η : ℝ} (hh : 0 < ℏ) (he : 0 < η) :
   have hi := bit_information h.data.range
   exact ⟨R, G, h.data.range, h.data.coupling, h, h.error, hi, h.violation.1,
     lt_min h.arbitrarily_small (h.violation.2.trans_eq hi)⟩
+
+/-- Even multiplying the area term by any fixed positive factor fails.
+The optical tolerance can simultaneously be taken as small as requested. -/
+theorem no_constant_bound {ℏ η C : ℝ} (hh : 0 < ℏ) (he : 0 < η) (hc : 0 < C) :
+    ∃ τ R G : ℝ, 0 < τ ∧ τ ≤ η ∧
+      GlobalExperiment (MeasureTheory.Measure.dirac ()) G ℏ R τ ∧
+      C * (fieldLoss (MeasureTheory.Measure.dirac ()) G ℏ R / (4*G*ℏ)) <
+        actualInfo (orbital R) := by
+  have hs : 0 < min η (advantage / C) := lt_min he (div_pos readout.1 hc)
+  obtain ⟨R, G, h⟩ := continuum_counterexample (MeasureTheory.Measure.dirac ()) hh hs
+  have hl := h.arbitrarily_small.trans_le (min_le_right η (advantage / C))
+  exact ⟨_, R, G, hs, min_le_left _ _, h, ((lt_div_iff₀' hc).mp hl).trans_le h.information.2⟩
 
 end
 end LightSheet

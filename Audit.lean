@@ -27,3 +27,4 @@ import LightSheet
 #check LightSheet.noisy_readout
 #print axioms LightSheet.bit_information
 #print axioms LightSheet.noisy_readout
+#print axioms LightSheet.no_constant_bound
